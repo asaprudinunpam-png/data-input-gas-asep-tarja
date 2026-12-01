@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16a34a">
+<title>SPinjam Yunita</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f7f4;color:#17231b;overflow-x:hidden}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}.side{position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;width:100%;height:auto;background:#0f5132;color:white;padding:8px 6px;box-shadow:0 -4px 18px #0002}
+.brand{display:none}.nav{display:flex;flex-flow:row nowrap;justify-content:space-between;gap:2px;overflow:hidden}.nav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;text-align:center;padding:6px 1px;margin:0;border-radius:9px;background:transparent;color:#e7fff0;font-weight:600;white-space:nowrap}.nav-icon{font-size:22px;line-height:1.15}.nav-caption{font-size:clamp(8px,2.2vw,10px);line-height:1.15;font-weight:500}.nav button.active,.nav button:hover{background:#198754}
+.main{margin-left:0;width:100%;padding:18px;max-width:1500px;padding-bottom:95px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.top h1{margin:0;font-size:24px}.month{background:white;padding:10px 14px;border-radius:10px;border:1px solid #dbe7df}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{background:white;border-radius:14px;padding:15px;box-shadow:0 4px 16px #0b3d2510;border:1px solid #e4eee7}.label{color:#64736a;font-size:14px}.money{font-size:21px;font-weight:800;margin-top:6px}.green{color:#16803c}.red{color:#c62828}.orange{color:#b66a00}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px;min-width:0}.section{background:white;border-radius:14px;padding:15px;min-width:0;overflow:hidden;border:1px solid #e4eee7;box-shadow:0 4px 16px #0b3d2508}.section h2{font-size:18px;margin:0 0 15px}.row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #edf2ee}.row:last-child{border-bottom:0}
+.badge{padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700;background:#e8f7ed;color:#16733a}.badge.red{background:#ffe8e8;color:#b42323}.badge.orange{background:#fff2dc;color:#9b5b00}
+.empty{color:#829087;text-align:center;padding:25px}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:13px;font-weight:700;color:#536158}.field input,.field select{padding:9px 10px;border:1px solid #ccd9d0;border-radius:9px;background:white}.primary{background:#16a34a;color:white;padding:7px 9px;border-radius:8px;font-weight:700;font-size:12px;white-space:nowrap}.danger{background:#dc3545;color:white;padding:7px 9px;border-radius:8px;font-size:12px;white-space:nowrap}.muted{background:#e9efeb;color:#294035;padding:9px 12px;border-radius:8px}.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;min-width:0}table{width:100%;min-width:650px;border-collapse:collapse}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #e8eee9;font-size:14px}.due-date-col{width:125px;min-width:125px;white-space:nowrap}.due-date-cell{width:125px;min-width:125px;white-space:nowrap}th{color:#607067;background:#f7faf8}.right{text-align:right}.due{border-left:4px solid #f59e0b;padding-left:12px}
+.chart{height:180px;display:flex;align-items:end;gap:12px;padding:10px 5px 0}.barwrap{flex:1;text-align:center;font-size:11px;color:#66736c}.bar{background:#22a657;border-radius:7px 7px 2px 2px;min-height:4px}.bar.exp{background:#ef5350}.bars{display:flex;gap:7px;align-items:end;height:130px}
+.statline{display:flex;justify-content:space-between;margin:8px 0}.progress{height:9px;background:#e8eee9;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;background:#16a34a}
+.mobile-menu{display:none !important}
+@media(max-width:850px){.main{margin:0;width:100%;padding:14px 14px 95px}.mobile-menu{display:none !important}.cards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.form{grid-template-columns:1fr}.top h1{font-size:22px}}
+@media(max-width:520px){#content .section .field label{font-size:12px}}
+
+.action-inline{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;white-space:nowrap}
+@media(max-width:850px){
+  .grid{grid-template-columns:minmax(0,1fr);width:100%}
+  .grid>.section{width:100%;min-width:0}
+  .section{width:100%}
+  .table-wrap{width:100%;max-width:100%}
+}
+
+.debt-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.debt-cat{background:#f7faf8;border:1px solid #dfe9e2;border-radius:12px;padding:13px;cursor:pointer}
+.debt-cat:hover{background:#eef8f1}
+.debt-cat-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.debt-cat-name{font-weight:800;font-size:16px}
+.debt-cat-total{font-weight:800;color:#c62828}
+.debt-cat-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:12px;color:#607067}
+.debt-detail{display:none;margin-top:10px;padding:10px;border-top:1px dashed #ccd9d0}
+.debt-detail.open{display:block}
+.debt-detail-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #e9efeb;font-size:13px}
+.debt-detail-row:last-child{border-bottom:0}
+.due-date-col{min-width:115px;white-space:nowrap}
+.due-date-cell{white-space:nowrap;min-width:115px}
+@media(max-width:850px){.debt-categories{grid-template-columns:1fr}}
+
+.receipt-label{font-size:13px;color:#5c6b62;margin-top:2px}
+.receipt-preview{display:inline-block;margin-top:5px;font-size:12px;color:#15803d}.receipt-actions{display:flex;align-items:center;gap:5px;white-space:nowrap}.receipt-replace,.receipt-delete{width:32px;height:32px;padding:0;border-radius:8px;font-size:16px;display:inline-flex;align-items:center;justify-content:center}.receipt-replace,.receipt-delete{background:#eef1f0;color:#5c6b62}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side"><div class="brand">💰 Catatan Keuangan<small>Keuangan pribadi</small></div><div class="nav">
+<button data-page="dashboard" class="active"><span class="nav-icon">🏠</span><span class="nav-caption">Dashboard</span></button>
+<button data-page="income"><span class="nav-icon">📥</span><span class="nav-caption">Pemasukan</span></button>
+<button data-page="expense"><span class="nav-icon">📤</span><span class="nav-caption">Pengeluaran</span></button>
+<button data-page="debt"><span class="nav-icon">💳</span><span class="nav-caption">Hutang</span></button>
+<button data-page="payment"><span class="nav-icon">💸</span><span class="nav-caption">Sudah Dibayar</span></button>
+<button data-page="report"><span class="nav-icon">📊</span><span class="nav-caption">Rekap</span></button>
+</div></aside>
+<main class="main"><button class="mobile-menu" onclick="toggleSide()">☰ Menu</button><div class="top"><h1 id="title">Dashboard</h1><input class="month" id="monthPick" type="month"></div><div id="cloudStatus" style="font-size:11px;color:#607067;text-align:right;margin:-12px 0 10px">Memeriksa koneksi online…</div><div id="content"></div></main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const KEY='keuangan_v2_bersih';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"income":[],"expense":[],"debt":[],"payment":[]}');
+let page='dashboard';
+let dashboardDay='all';
+let dashboardType='all';
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
+const today=()=>localToday();
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));cloudSave();};
+// Versi bersih: data dimulai kosong, tanpa hutang bawaan.
+if(!db.debt) db.debt=[];
+localStorage.setItem(KEY,JSON.stringify(db));
+
+function readReceipt(input, cb){
+ const file=input&&input.files&&input.files[0];
+ if(!file){cb('');return}
+ if(file.size>2*1024*1024){alert('Bukti pembayaran maksimal 2 MB.');input.value='';cb('');return}
+ const r=new FileReader(); r.onload=()=>cb(r.result); r.readAsDataURL(file);
+}
+const sum=a=>a.reduce((x,y)=>x+(typeof y==='number' ? (isFinite(y)?y:0) : moneyNumber(y?.amount)),0);
+function moneyNumber(v){
+  if(v===undefined || v===null || v==='') return 0;
+  if(typeof v==='number') return isFinite(v)?v:0;
+  let s=String(v).trim().replace(/Rp/gi,'').replace(/\s/g,'');
+  if(!s) return 0;
+  // Format rupiah Indonesia: 1.500.000 atau 1,500,000 atau 1500000
+  s=s.replace(/[^0-9,.-]/g,'');
+  if(s.includes('.') && s.includes(',')) s=s.replace(/\./g,'').replace(/,/g,'.');
+  else if((s.match(/\./g)||[]).length>=1) s=s.replace(/\./g,'');
+  else if((s.match(/,/g)||[]).length>=1) s=s.replace(/,/g,'');
+  const n=Number(s);
+  return isFinite(n)?n:0;
+}
+function debtAmount(d){
+  const vals=[d.amount,d.total,d.nominal,d.jumlah,d.totalAmount,d.loanAmount,d.principal,d.nominalHutang,d.jumlahHutang,d.nilai];
+  for(const v of vals){ const n=moneyNumber(v); if(n>0) return n; }
+  return 0;
+}
+function debtPayments(d){ return db.payment.filter(p=>p.debtId===d.id || p.hutangId===d.id); }
+function paymentAmount(p){ return moneyNumber(p.amount ?? p.total ?? p.nominal ?? p.jumlah); }
+const month=()=>document.getElementById('monthPick').value||today().slice(0,7);
+function inMonth(x){return (x.date||'').slice(0,7)===month()}
+function nav(){document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.getElementById('title').textContent={dashboard:'Dashboard',income:'Pemasukan',expense:'Pengeluaran',debt:'Hutang',payment:'Sudah Dibayar',report:'Rekap / Laporan'}[page];render()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{page=b.dataset.page;nav()});
+document.getElementById('monthPick').value=today().slice(0,7);document.getElementById('monthPick').onchange=render;
+
+function render(){const c=document.getElementById('content'); if(page==='dashboard') c.innerHTML=dashboard(); if(page==='income') c.innerHTML=formPage('Pemasukan','income',['Sumber','Keterangan']); if(page==='expense') c.innerHTML=formPage('Pengeluaran','expense',['Kategori','Keterangan']); if(page==='debt') c.innerHTML=debtPage(); if(page==='payment') c.innerHTML=paymentPage(); if(page==='report') c.innerHTML=reportPage()}
+
+function localToday(){
+ const d=new Date(); const y=d.getFullYear(); const m=String(d.getMonth()+1).padStart(2,'0'); const day=String(d.getDate()).padStart(2,'0');
+ return `${y}-${m}-${day}`;
+}
+function formatDateDMY(dateStr){
+ if(!dateStr) return '-';
+ const p=String(dateStr).split('-');
+ return p.length===3 ? `${p[2]}-${p[1]}-${p[0]}` : dateStr;
+}
+function daysUntil(dateStr){
+ if(!dateStr) return 9999;
+ const a=new Date(localToday()+"T00:00:00"), b=new Date(dateStr+"T00:00:00");
+ return Math.round((b-a)/86400000);
+}
+function debtInfo(d){
+ const amount=debtAmount(d);
+ const paid=debtPayments(d).reduce((t,p)=>t+paymentAmount(p),0);
+ const remain=Math.max(0,amount-paid);
+ return {amount,paid,remain};
+}
+function dashboard(){
+ let now=localToday();
+ let inc=sum(db.income.filter(x=>(x.date||'')<=now));
+ let exp=sum(db.expense.filter(x=>(x.date||'')<=now));
+ let paid=sum(db.payment.filter(x=>(x.date||'')<=now));
+ let saldo=inc-exp-paid;
+ let debts=db.debt.map(d=>({...d,...debtInfo(d)}));
+ let due=debts.filter(d=>d.remain>0 && d.due && daysUntil(d.due)<=3)
+   .sort((a,b)=>daysUntil(a.due)-daysUntil(b.due));
+ let expMonth=db.expense.filter(inMonth), expTotal=sum(expMonth);
+ let cats={}; expMonth.forEach(x=>cats[x.category]=(cats[x.category]||0)+moneyNumber(x.amount));
+ let catRows=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`<div class="statline"><span>${esc(k)}</span><b>${rupiah(v)}</b></div>`).join('')||'<div class="empty">Belum ada pengeluaran</div>';
+ return `<div class="cards">
+ <div class="card"><div class="label">💰 Saldo Saat Ini</div><div class="money green">${rupiah(saldo)}</div></div>
+ <div class="card"><div class="label">📤 Pengeluaran Bulan Ini</div><div class="money red">${rupiah(expTotal)}</div></div>
+ <div class="card"><div class="label">⏰ Hutang Jatuh Tempo / Terlambat</div><div class="money orange">${rupiah(sum(due.map(d=>d.remain)))}</div></div></div>
+ <div class="grid"><div class="section"><h2>⏰ Hutang Jatuh Tempo & Terlambat</h2>${due.length?due.map(d=>{
+   const n=daysUntil(d.due); const teks=n<0?`Terlambat ${Math.abs(n)} hari`:n===0?'Jatuh tempo hari ini':n===1?'Besok':`${n} hari lagi`;
+   return `<div class="row due"><div><b>${esc(d.name)}</b><br><small>${formatDateDMY(d.due)} · ${teks}</small><br><b class="red">${rupiah(d.remain)}</b></div><div class="action-inline"><button class="primary" onclick="markPaid('${d.id}')">Sudah Dibayar</button></div></div>`;
+ }).join(''):'<div class="empty">Tidak ada hutang jatuh tempo atau terlambat yang belum dibayar</div>'}</div>
+ <div class="section"><h2>📊 Pengeluaran per Kategori</h2>${catRows}</div></div>
+ <div class="section" style="margin-top:16px"><h2>🧾 Transaksi Terbaru</h2>${recent()}</div>`;
+}
+function setDashboardFilter(){
+ const from=document.getElementById('dashboardFrom');
+ const to=document.getElementById('dashboardTo');
+ const t=document.getElementById('dashboardType');
+ dashboardDay={from:from?from.value:'',to:to?to.value:''};
+ dashboardType=t?t.value:'all';
+ const el=document.getElementById('dashboardRecent');
+ if(el) el.innerHTML=recentTable();
+}
+function recent(){
+ dashboardDay=dashboardDay&&typeof dashboardDay==='object'?dashboardDay:{from:'',to:''};
+ return `<div>${recentControls()}${recentTable()}</div>`;
+}
+function recentControls(){
+ dashboardDay=dashboardDay&&typeof dashboardDay==='object'?dashboardDay:{from:'',to:''};
+ return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+   <div class="field"><label>Dari tanggal <span style="font-weight:400;color:#829087">(kosongkan = semua)</span></label><input id="dashboardFrom" type="date" value="${dashboardDay.from||''}" onchange="setDashboardFilter()"></div>
+   <div class="field"><label>Sampai tanggal <span style="font-weight:400;color:#829087">(kosongkan = semua)</span></label><input id="dashboardTo" type="date" value="${dashboardDay.to||''}" onchange="setDashboardFilter()"></div>
+   <div class="field" style="grid-column:1/-1"><label>Jenis transaksi</label><select id="dashboardType" onchange="setDashboardFilter()"><option value="all" ${dashboardType==='all'?'selected':''}>Semua transaksi</option><option value="income" ${dashboardType==='income'?'selected':''}>Pemasukan</option><option value="expense" ${dashboardType==='expense'?'selected':''}>Pengeluaran</option><option value="payment" ${dashboardType==='payment'?'selected':''}>Bayar Hutang</option></select></div>
+ </div>`;
+}
+function recentTable(){
+ dashboardDay=dashboardDay&&typeof dashboardDay==='object'?dashboardDay:{from:'',to:''};
+ const currentMonth=month();
+ let a=[
+   ...db.income.filter(x=>(x.date||'').slice(0,7)===currentMonth).map(x=>({...x,type:'Pemasukan'})),
+   ...db.expense.filter(x=>(x.date||'').slice(0,7)===currentMonth).map(x=>({...x,type:'Pengeluaran'})),
+   ...db.payment.filter(x=>(x.date||'').slice(0,7)===currentMonth).map(x=>({...x,type:'Bayar Hutang'}))
+ ];
+ if(dashboardType==='income') a=a.filter(x=>x.type==='Pemasukan');
+ if(dashboardType==='expense') a=a.filter(x=>x.type==='Pengeluaran');
+ if(dashboardType==='payment') a=a.filter(x=>x.type==='Bayar Hutang');
+ const from=dashboardDay.from||'';
+ const to=dashboardDay.to||'';
+ if(from) a=a.filter(x=>String(x.date||'')>=from);
+ if(to) a=a.filter(x=>String(x.date||'')<=to);
+ a.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(!a.length) return `<div id="dashboardRecent"><div class="empty">Tidak ada transaksi sesuai pilihan</div></div>`;
+ return `<div id="dashboardRecent"><div class="table-wrap"><table><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th class="right">Jumlah</th></tr>${a.map(x=>`<tr><td>${formatDateDMY(x.date)}</td><td><span class="badge ${x.type==='Pengeluaran'||x.type==='Bayar Hutang'?'red':''}">${x.type}</span></td><td>${esc(x.note||x.category||x.name||'-')}</td><td class="right">${rupiah(paymentAmount(x))}</td></tr>`).join('')}</table></div></div>`;
+}
+
+function historyValues(type,field){
+ const vals=(db[type]||[]).map(x=>x[field]).filter(v=>v!==undefined&&v!==null&&String(v).trim()!=='');
+ return [...new Set(vals.map(v=>String(v)))].sort((a,b)=>a.localeCompare(b,'id'));
+}
+function historyList(id,values){return `<datalist id="${id}">${values.map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>`}
+function formPage(label,type,fields){
+ let cat=type==='income'?['Gaji','Usaha','Bonus','Piutang','Lainnya']:['Makan','Transportasi','Belanja','Listrik & Internet','Cicilan','Keluarga','Hiburan','Lainnya'];
+ let cats=[...new Set([...cat,...historyValues(type,'category')])];
+ let who=type==='expense'?`<div class="field"><label>Siapa yang bertransaksi</label><select name="who"><option value="Saprudin">Saprudin</option><option value="Yunita">Yunita</option></select></div>`:'';
+ return `<div class="section"><h2>➕ Tambah ${label}</h2><form class="form" onsubmit="addBasic(event,'${type}')">
+ <div class="field"><label>Tanggal</label><input name="date" type="date" value="${today()}" required></div>
+ <div class="field"><label>${fields[0]}</label><input name="category" list="${type}Categories" required placeholder="Pilih atau ketik sendiri"><datalist id="${type}Categories">${cats.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+ ${who}
+ <div class="field"><label>Jumlah</label><input name="amount" type="number" min="0" list="${type}Amounts" required placeholder="Contoh: 500000">${historyList(type+'Amounts',historyValues(type,'amount'))}</div>
+ <div class="field"><label>${fields[1]}</label><input name="note" list="${type}Notes" placeholder="Keterangan">${historyList(type+'Notes',historyValues(type,'note'))}</div>
+ <div class="field full actions"><button class="primary">Simpan</button></div></form></div>
+ <div class="section" style="margin-top:16px"><h2>📋 Riwayat ${label}</h2>${basicTable(type)}</div>`;
+}
+function basicTable(type){let a=[...db[type]].sort((x,y)=>y.date.localeCompare(x.date));if(!a.length)return '<div class="empty">Belum ada data</div>';if(type==='expense')return `<div class="table-wrap"><table><tr><th>Tanggal</th><th>Kategori</th><th>Transaksi Oleh</th><th>Keterangan</th><th class="right">Jumlah</th><th></th></tr>${a.map(x=>`<tr><td>${formatDateDMY(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.who||'-')}</td><td>${esc(x.note||'-')}</td><td class="right">${rupiah(x.amount)}</td><td><button class="danger" onclick="del('${type}','${x.id}')">Hapus</button></td></tr>`).join('')}</table></div>`;return `<div class="table-wrap"><table><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th class="right">Jumlah</th><th></th></tr>${a.map(x=>`<tr><td>${formatDateDMY(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.note||'-')}</td><td class="right">${rupiah(x.amount)}</td><td><button class="danger" onclick="del('${type}','${x.id}')">Hapus</button></td></tr>`).join('')}</table></div>`}
+
+function addBasic(e,type){e.preventDefault();let f=new FormData(e.target);db[type].push({id:crypto.randomUUID(),date:f.get('date'),category:f.get('category'),note:f.get('note'),amount:+f.get('amount'),...(type==='expense'?{who:f.get('who')||'Saprudin'}:{})});save();e.target.reset();render()}
+function debtPage(){return `<div class="section"><h2>➕ Input Hutang</h2><form class="form" onsubmit="addDebt(event)">
+<div class="field"><label>Nama / Aplikasi</label><input name="name" list="debtNames" required placeholder="Contoh: Kredivo">${historyList('debtNames',historyValues('debt','name'))}</div>
+<div class="field"><label>Pinjaman keberapa</label><input name="loanNo" type="number" min="1" placeholder="Contoh: 2"></div>
+<div class="field"><label>Tanggal Hutang</label><input name="date" type="date" value="${today()}" required></div>
+<div class="field full"><label>Daftar Cicilan (tanggal jatuh tempo dan nominal)</label><div id="installmentRows">${installmentRow(1)}</div>${installmentAmountHistoryList()}<button type="button" class="primary" style="margin-top:8px" onclick="addInstallmentRow()">＋ Tambah Cicilan</button></div>
+<div class="field full"><label>Catatan</label><input name="note" list="debtNotes">${historyList('debtNotes',historyValues('debt','note'))}</div><div class="field full actions"><button class="primary">Simpan Semua Cicilan</button></div></form></div>
+<div class="cards" style="margin-top:16px">
+<div class="card"><div class="label">💳 Jumlah Hutang Semua</div><div class="money red">${rupiah(sum(db.debt.map(d=>debtInfo(d).amount)))}</div><small>${db.debt.length} pinjaman · total awal</small></div>
+<div class="card"><div class="label">💰 Sisa Hutang Semua</div><div class="money orange">${rupiah(sum(db.debt.map(d=>debtInfo(d).remain)))}</div><small>Setelah pembayaran</small></div>
+</div>
+<div class="section" style="margin-top:16px"><h2>💳 Kategori Hutang</h2>${debtCategories()}</div>
+<div class="section" style="margin-top:16px"><h2>📋 Daftar Hutang</h2>${debtTable()}</div>`}
+
+function debtCategories(){
+ if(!db.debt.length) return '<div class="empty">Belum ada hutang</div>';
+ const groups={};
+ db.debt.forEach(d=>{const key=(d.name||'Tanpa Nama').trim()||'Tanpa Nama';if(!groups[key])groups[key]=[];groups[key].push(d)});
+ return `<div class="debt-categories">${Object.entries(groups).map(([name,items],gi)=>{
+   const total=sum(items.map(d=>debtInfo(d).amount)), paid=sum(items.map(d=>debtInfo(d).paid)), remain=sum(items.map(d=>debtInfo(d).remain));
+   return `<div class="debt-cat" onclick="toggleDebtGroup('debtgroup-${gi}')">
+     <div class="debt-cat-head"><div class="debt-cat-name">${esc(name)}</div><div class="debt-cat-total">${rupiah(total)}</div></div>
+     <div class="debt-cat-meta"><span>${items.length} pinjaman</span><span>Dibayar ${rupiah(paid)}</span><span>Sisa ${rupiah(remain)}</span></div>
+     <div id="debtgroup-${gi}" class="debt-detail">${Object.entries(items.reduce((loans,d)=>{const k=String(d.loanNo||1);(loans[k]||(loans[k]=[])).push(d);return loans;},{})).sort(([a],[b])=>Number(a)-Number(b)).map(([loanNo,parts])=>`<div style="border:1px solid #dfe9e2;border-radius:10px;padding:10px;margin:8px 0"><b>Pinjaman ke-${esc(loanNo)}</b>${parts.slice().sort((a,b)=>(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31')).map((d,i)=>{const info=debtInfo(d);return `<div class="debt-detail-row"><span>${formatDateDMY(d.due)}${info.remain<=0?' · LUNAS':''}</span><b>${rupiah(info.remain)}</b></div>`}).join('')}<div style="text-align:right;font-weight:700;margin-top:6px">Total: ${rupiah(sum(parts.map(d=>debtInfo(d).remain)))}</div></div>`).join('')}</div>
+   </div>`;
+ }).join('')}</div>`;
+}
+
+function toggleDebtGroup(id){
+ const el=document.getElementById(id); if(el) el.classList.toggle('open');
+}
+
+function debtTable(){
+ if(!db.debt.length) return '<div class="empty">Belum ada hutang</div>';
+ const sorted=db.debt.slice().sort((a,b)=>(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31'));
+ return `<div class="table-wrap"><table><tr><th>No.</th><th>Nama / Pinjaman ke</th><th>Total</th><th class="due-date-col">Jatuh Tempo</th><th>Sudah Dibayar</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr>${sorted.map((d,i)=>{
+   let info=debtInfo(d),p=info.paid,r=info.remain,lunas=r<=0;
+   return `<tr><td><b>${i+1}</b></td><td><b>${esc(d.name)}</b><small style="display:block;color:#68776e">Pinjaman ke-${esc(d.loanNo||1)}</small></td><td>${rupiah(debtAmount(d))}</td><td class="due-date-cell">${formatDateDMY(d.due)}</td><td>${rupiah(p)}</td><td class="${r?'red':'green'}"><b>${rupiah(r)}</b></td><td><span class="badge ${lunas?'':'orange'}">${lunas?'LUNAS':'BELUM LUNAS'}</span></td><td><div class="action-inline">${lunas?'<span class="badge">✓ Selesai</span>':`<button class="primary" onclick="markPaid('${d.id}')">Sudah Dibayar</button>`}<button class="danger" onclick="delDebt('${d.id}')">Hapus</button></div></td></tr>`
+ }).join('')}</table></div>`;
+}
+function installmentAmountHistory(){try{return JSON.parse(localStorage.getItem('installment_amount_history')||'[]')}catch(e){return []}}
+function saveInstallmentAmountHistory(v){const n=Number(v);if(!Number.isFinite(n)||n<=0)return;let h=installmentAmountHistory();h=h.filter(x=>Number(x)!==n);h.unshift(String(n));h=h.slice(0,20);localStorage.setItem('installment_amount_history',JSON.stringify(h));const dl=document.getElementById('installmentAmountHistory');if(dl)dl.innerHTML=h.map(x=>`<option value=\"${esc(x)}\"></option>`).join('');}
+function installmentAmountHistoryList(){return `<datalist id="installmentAmountHistory">${installmentAmountHistory().map(v=>`<option value="${esc(v)}"></option>`).join('')}</datalist>`}
+function installmentRow(n){return `<div class="installment-row" style="border:1px solid #dfe9e2;border-radius:10px;padding:9px;margin:8px 0"><b>Cicilan ${n}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><div><label style="font-size:12px">Jatuh tempo</label><input name="due" type="date" style="width:100%"></div><div><label style="font-size:12px">Nominal</label><input name="amount" type="number" min="0" placeholder="Nominal" list="installmentAmountHistory" onchange="saveInstallmentAmountHistory(this.value)" onblur="saveInstallmentAmountHistory(this.value)" style="width:100%"></div></div><button type="button" class="danger" style="margin-top:6px" onclick="removeInstallmentRow(this)">Hapus Cicilan</button></div>`}
+function addInstallmentRow(){const box=document.getElementById('installmentRows');if(box)box.insertAdjacentHTML('beforeend',installmentRow(box.querySelectorAll('.installment-row').length+1));}
+function removeInstallmentRow(btn){const box=document.getElementById('installmentRows');btn.closest('.installment-row').remove();if(box)box.querySelectorAll('.installment-row').forEach((r,i)=>{const b=r.querySelector('b');if(b)b.textContent='Cicilan '+(i+1);});}
+function addDebt(e){e.preventDefault();let f=new FormData(e.target), name=f.get('name'), loanNo=f.get('loanNo')||'1', date=f.get('date'), note=f.get('note');let dues=f.getAll('due'), amounts=f.getAll('amount'), added=0;for(let i=0;i<dues.length;i++){let due=dues[i]||'',amount=Number(amounts[i]||0);if(amount>0)saveInstallmentAmountHistory(amount);if(amount>0||due){if(amount<=0||!due){alert('Lengkapi tanggal dan nominal pada Cicilan '+(i+1)+' atau kosongkan keduanya.');return;}db.debt.push({id:crypto.randomUUID(),name,amount,date,due,loanNo,note:'Pinjaman ke-'+loanNo+' · Cicilan '+(i+1)+(note?' · '+note:''),installmentNo:i+1});added++;}}if(!added){alert('Isi setidaknya satu tanggal jatuh tempo dan nominal.');return;}save();render()}
+function paymentPage(){
+ let options=db.debt.slice().sort((a,b)=>(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31')).map(d=>`<option value="${d.id}">${esc(d.name)} — Jatuh Tempo ${formatDateDMY(d.due)}</option>`).join('');
+ return `<div class="section"><h2>💸 Catat Pembayaran Hutang</h2><form class="form" onsubmit="addPayment(event)">
+<div class="field"><label>Hutang</label><select name="debtId" required>${options||'<option value="">Belum ada hutang</option>'}</select></div>
+<div class="field"><label>Tanggal Bayar</label><input name="date" type="date" value="${today()}" required></div>
+<div class="field"><label>Jumlah Dibayar</label><input name="amount" type="number" min="0" required></div>
+<div class="field"><label>Keterangan</label><input name="note"></div>
+<div class="field full"><label>Bukti Pembayaran <span class="receipt-label">(opsional)</span></label><input name="receipt" type="file" accept="image/*,.pdf"><small class="receipt-label">Boleh dikosongkan. Jika belum ada bukti, bisa ditambahkan nanti lewat tombol ＋ Bukti di riwayat.</small></div>
+<div class="field full actions"><button class="primary" ${options?'':'disabled'}>Simpan Pembayaran</button></div></form></div>
+<div class="section" style="margin-top:16px"><h2>📋 Riwayat Pembayaran</h2>${db.payment.length?`<div class="table-wrap"><table><tr><th>Tanggal</th><th>Hutang</th><th>Keterangan</th><th class="right">Jumlah</th><th>Bukti</th></tr>${db.payment.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{let d=db.debt.find(x=>x.id===p.debtId);return `<tr><td>${formatDateDMY(p.date)}</td><td>${esc(d?.name||'-')}</td><td>${esc(p.note||'-')}</td><td class="right">${rupiah(p.amount)}</td><td>${p.receipt?`<div class="receipt-actions"><button class="primary" onclick="viewReceipt('${p.id}')">Lihat Bukti</button><button class="receipt-replace" title="Ganti bukti" onclick="replaceReceipt('${p.id}')">🔄</button><button class="receipt-delete" title="Hapus bukti" onclick="deleteReceipt('${p.id}')">❎</button></div>`:`<button class="primary" onclick="addReceipt('${p.id}')">＋ Bukti</button>`}</td></tr>`}).join('')}</table></div>`:'<div class="empty">Belum ada pembayaran</div>'}</div>`;
+}
+function addPayment(e){
+ e.preventDefault();
+ let f=new FormData(e.target), input=e.target.querySelector('input[name="receipt"]');
+ readReceipt(input, receipt=>{
+   db.payment.push({id:crypto.randomUUID(),debtId:f.get('debtId'),date:f.get('date'),amount:+f.get('amount'),note:f.get('note'),receipt:receipt||''});
+   save();render();
+ });
+}
+function addReceipt(id){
+ const p=db.payment.find(x=>x.id===id);
+ if(!p)return;
+ const input=document.createElement('input');
+ input.type='file';
+ input.accept='image/*,.pdf';
+ input.style.display='none';
+ document.body.appendChild(input);
+ input.onchange=()=>{
+   readReceipt(input, receipt=>{
+     if(receipt){
+       p.receipt=receipt;
+       save();
+       render();
+     }
+     input.remove();
+   });
+ };
+ input.click();
+}
+
+function replaceReceipt(id){
+ const p=db.payment.find(x=>x.id===id);
+ if(!p)return;
+ const input=document.createElement('input');
+ input.type='file';
+ input.accept='image/*,.pdf';
+ input.style.display='none';
+ document.body.appendChild(input);
+ input.onchange=()=>{
+   if(!input.files||!input.files[0]){input.remove();return}
+   readReceipt(input, receipt=>{
+     if(receipt){p.receipt=receipt;save();render();}
+     input.remove();
+   });
+ };
+ input.click();
+}
+
+function deleteReceipt(id){
+ const p=db.payment.find(x=>x.id===id);
+ if(!p||!p.receipt)return;
+ if(confirm('Hapus bukti pembayaran ini? Pembayaran dan nominalnya tidak akan terhapus.')){
+   p.receipt='';
+   save();
+   render();
+ }
+}
+
+function viewReceipt(id){
+ const p=db.payment.find(x=>x.id===id);
+ if(!p||!p.receipt)return;
+ const w=window.open('','_blank');
+ if(!w){alert('Izinkan pop-up untuk melihat bukti.');return}
+ if(p.receipt.startsWith('data:application/pdf')){
+   w.document.write(`<iframe src="${p.receipt}" style="width:100%;height:100vh;border:0"></iframe>`);
+ }else{
+   w.document.write(`<body style="margin:0;background:#111;display:flex;justify-content:center;align-items:center"><img src="${p.receipt}" style="max-width:100%;max-height:100vh;object-fit:contain"></body>`);
+ }
+}
+
+function markPaid(id){
+ let d=db.debt.find(x=>x.id===id); if(!d) return;
+ let info=debtInfo(d);
+ if(info.remain<=0) return;
+ if(confirm(`Tandai ${d.name} sebagai sudah dibayar penuh sebesar ${rupiah(info.remain)}?`)){
+   db.payment.push({id:crypto.randomUUID(),debtId:id,date:today(),amount:info.remain,note:'Sudah dibayar / lunas',receipt:''});
+   save(); render();
+ }
+}
+function payFor(id){page='payment';render();setTimeout(()=>{let s=document.querySelector('select[name=debtId]');if(s)s.value=id},0)}
+function reportPage(){
+ let selected=month();
+ let incomes=db.income.filter(x=>(x.date||'').slice(0,7)===selected).sort((a,b)=>b.date.localeCompare(a.date));
+ let expenses=db.expense.filter(x=>(x.date||'').slice(0,7)===selected).sort((a,b)=>b.date.localeCompare(a.date));
+ let payments=db.payment.filter(x=>(x.date||'').slice(0,7)===selected).sort((a,b)=>b.date.localeCompare(a.date));
+ let inc=sum(incomes), exp=sum(expenses), paid=sum(payments);
+ let rows=incomes.length?`<div class="table-wrap"><table><tr><th>Tanggal</th><th>Sumber</th><th>Keterangan</th><th class="right">Jumlah</th></tr>${incomes.map(x=>`<tr><td>${x.date}</td><td>${esc(x.category)}</td><td>${esc(x.note||'-')}</td><td class="right green"><b>${rupiah(x.amount)}</b></td></tr>`).join('')}</table></div>`:'<div class="empty">Belum ada pemasukan pada bulan ini</div>';
+ return `<div class="actions" style="justify-content:flex-start;margin:0 0 12px"><button class="primary" onclick="printReport()">🖨️ Cetak Semua Rekap</button></div><div class="cards">
+ <div class="card"><div class="label">📥 Total Pemasukan</div><div class="money green">${rupiah(inc)}</div><small>${incomes.length} transaksi</small></div>
+ <div class="card"><div class="label">📤 Total Pengeluaran</div><div class="money red">${rupiah(exp)}</div><small>${expenses.length} transaksi</small></div>
+ <div class="card"><div class="label">💸 Pembayaran Hutang</div><div class="money orange">${rupiah(paid)}</div><small>${payments.length} transaksi</small></div></div>
+ <div class="grid">
+   <div class="section"><h2>📥 Rekap Pemasukan — ${selected}</h2>${rows}</div>
+   <div class="section"><h2>📊 Ringkasan</h2>
+     <div class="statline"><span>Total pemasukan</span><b class="green">${rupiah(inc)}</b></div>
+     <div class="statline"><span>Total pengeluaran</span><b class="red">${rupiah(exp)}</b></div>
+     <div class="statline"><span>Total bayar hutang</span><b class="orange">${rupiah(paid)}</b></div>
+     <hr><div class="statline"><b>Saldo bersih bulan ini</b><b>${rupiah(inc-exp-paid)}</b></div>
+   </div>
+ </div>
+ <div class="section" style="margin-top:16px"><h2>📤 Rekap Pengeluaran</h2>${expenses.length?`<div class="table-wrap"><table><tr><th>Tanggal</th><th>Kategori</th><th>Transaksi Oleh</th><th>Keterangan</th><th class="right">Jumlah</th></tr>${expenses.map(x=>`<tr><td>${formatDateDMY(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.who||'-')}</td><td>${esc(x.note||'-')}</td><td class="right red"><b>${rupiah(x.amount)}</b></td></tr>`).join('')}</table></div>`:'<div class="empty">Belum ada pengeluaran pada bulan ini</div>'}</div>`;
+}
+function printReport(){
+ const selected=month();
+ const incomes=db.income.filter(x=>(x.date||'').slice(0,7)===selected).map(x=>({date:x.date,type:'Pemasukan',category:x.category||'Pemasukan',who:'-',note:x.note||'-',amount:moneyNumber(x.amount)}));
+ const expenses=db.expense.filter(x=>(x.date||'').slice(0,7)===selected).map(x=>({date:x.date,type:'Pengeluaran',category:x.category||'Pengeluaran',who:x.who||'-',note:x.note||'-',amount:moneyNumber(x.amount)}));
+ const payments=db.payment.filter(x=>(x.date||'').slice(0,7)===selected).map(x=>{let d=db.debt.find(y=>y.id===x.debtId);return {date:x.date,type:'Bayar Hutang',category:d?(d.name||'Hutang'):'Pembayaran Hutang',who:'-',note:(d?((d.name||'Hutang')+(d.loanNo?' — Pinjaman ke-'+d.loanNo:''))+'; ':'')+(x.note||'Pembayaran hutang'),amount:moneyNumber(x.amount)}});
+ const all=[...incomes,...expenses,...payments].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const totalIn=sum(incomes), totalOut=sum(expenses)+sum(payments), net=totalIn-totalOut;
+ const fmtDate=d=>formatDateDMY(d||'');
+ const rows=all.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${x.type}</td><td>${esc(x.category)}</td><td>${esc(x.who)}</td><td>${esc(x.note)}</td><td class="num">${rupiah(x.amount)}</td></tr>`).join('');
+ const w=window.open('','_blank'); if(!w){alert('Izinkan pop-up untuk mencetak rekap.');return;}
+ w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Rekap Keuangan ${selected}</title><style>body{font-family:Arial,sans-serif;color:#111;padding:18px}h1{text-align:center;font-size:20px}p{text-align:center}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #888;padding:7px;text-align:left}th{background:#eee}.num{text-align:right;white-space:nowrap}.summary{margin:18px 0 auto;width:100%;max-width:450px}.summary div{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #ccc}.summary strong{font-weight:bold}@media print{body{padding:0}button{display:none}}</style></head><body><h1>REKAP KEUANGAN</h1><p>Periode: ${selected}</p><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Transaksi Oleh</th><th>Keterangan</th><th>Nominal</th></tr></thead><tbody>${rows||'<tr><td colspan="6">Tidak ada transaksi</td></tr>'}</tbody></table><div class="summary"><div><strong>Total Pemasukan</strong><strong>${rupiah(totalIn)}</strong></div><div><strong>Total Pengeluaran (termasuk bayar hutang)</strong><strong>${rupiah(totalOut)}</strong></div><div><strong>Saldo Bersih</strong><strong>${rupiah(net)}</strong></div></div><script>window.onload=()=>window.print()<\\/script></body></html>`);
+ w.document.close();
+}
+
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-keuangan.json';a.click()}
+function resetData(){if(confirm('Yakin ingin menghapus SEMUA data?')){db={income:[],expense:[],debt:[],payment:[]};save();render()}}
+function del(type,id){if(confirm('Hapus data ini?')){db[type]=db[type].filter(x=>x.id!==id);save();render()}}
+function delDebt(id){if(confirm('Hapus hutang ini? Riwayat pembayarannya juga akan dihapus.')){db.debt=db.debt.filter(x=>x.id!==id);db.payment=db.payment.filter(x=>x.debtId!==id);save();render()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function toggleSide(){document.querySelector('.side').style.display=document.querySelector('.side').style.display==='block'?'none':'block'}
+
+// Sinkronisasi data aplikasi ke satu baris JSON di Supabase.
+const SUPABASE_URL='https://wootpwlvfwbavxjpxjlw.supabase.co';
+const SUPABASE_KEY='sb_publishable_9TEmTEUkP014j9_JH1OvCQ_q2B9_fHL';
+const CLOUD_ROW='00000000-0000-0000-0000-000000000001';
+let cloudClient=null, cloudBusy=false, cloudLoaded=false, cloudSaveQueued=false;
+try{if(window.supabase?.createClient)cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);}catch(e){}
+function cloudStatus(t){const el=document.getElementById('cloudStatus');if(el)el.textContent=t;}
+async function cloudLoad(quiet=false){
+ if(!cloudClient){cloudStatus('Koneksi online gagal dimuat (library Supabase).');return;}
+ if(cloudBusy)return; cloudBusy=true; cloudStatus('Mengambil data online…');
+ try{
+  const {data,error}=await cloudClient.from('finance_transactions').select('data').eq('id',CLOUD_ROW).maybeSingle();
+  if(error){cloudStatus('Online gagal: '+error.message);if(!quiet)alert('Gagal mengambil data online: '+error.message);return;}
+  if(data&&data.data){db=data.data;localStorage.setItem(KEY,JSON.stringify(db));cloudLoaded=true;render();cloudStatus('Data online berhasil dimuat.');}
+  else {cloudLoaded=true;cloudStatus('Belum ada data online. Menyimpan data perangkat…');cloudSaveQueued=true;}
+ }catch(e){cloudStatus('Koneksi gagal: '+(e?.message||e));}
+ finally{cloudBusy=false;if(cloudSaveQueued){cloudSaveQueued=false;cloudSave();}}
+}
+async function cloudSave(force=false){
+ if(!cloudClient){cloudStatus('Library koneksi online tidak tersedia.');return;}
+ if(cloudBusy){cloudSaveQueued=true;return;}
+ cloudBusy=true;cloudStatus('Menyimpan ke online…');
+ try{
+  const payload={id:CLOUD_ROW,data:db,updated_at:new Date().toISOString()};
+  const {error}=await cloudClient.from('finance_transactions').upsert(payload,{onConflict:'id'});
+  if(error){cloudStatus('Gagal menyimpan online: '+error.message);if(force)alert('Gagal menyimpan: '+error.message);}
+  else{cloudStatus('Tersinkron otomatis · '+new Date().toLocaleTimeString('id-ID'));if(force)alert('Data berhasil disimpan online.');}
+ }catch(e){cloudStatus('Gagal menyimpan online: '+(e?.message||e));if(force)alert('Sinkronisasi gagal: '+(e?.message||e));}
+ finally{cloudBusy=false;if(cloudSaveQueued){cloudSaveQueued=false;cloudSave();}}
+}
+
+
+
+nav();
+cloudLoad(true);
+</script>
+</body>
+</html>
